@@ -2237,6 +2237,13 @@ time { display: block; color: var(--ink-soft); font-size: 0.82rem; }
 
   // Offline: cache the app the first time it loads
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // When a new version takes over, reload once so the open app is the new one straight away.
+    var hadSw = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadSw || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache is optional */ });
     });
