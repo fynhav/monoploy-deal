@@ -98,6 +98,9 @@ h2 { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.005em; }
 }
 .topbar .inner { max-width: 34rem; margin-inline: auto; }
 .topbar .sub { color: var(--on-band); }
+.topbar { position: relative; }
+.ver { position: absolute; right: 16px; bottom: 2px; padding: 4px 0; background: none; border: 0; color: var(--on-band); opacity: 0.8; font: 600 0.78rem var(--font-body); text-align: right; cursor: pointer; }
+.ver.open { position: static; display: block; margin: 8px 0 0 auto; }
 
 .brand { display: flex; align-items: center; gap: 14px; }
 .deck { position: relative; flex: none; width: 52px; height: 52px; }
@@ -674,6 +677,7 @@ time { display: block; color: var(--ink-soft); font-size: 0.82rem; }
       <span class="deck" aria-hidden="true"><i></i><i></i><i></i></span>
       <h1>Monopoly Deal Tally</h1>
     </div>
+    <button type="button" class="ver" id="ver" aria-label="App version"></button>
   </div>
 </header>
 
@@ -933,6 +937,7 @@ time { display: block; color: var(--ink-soft); font-size: 0.82rem; }
   var KEY = 'dealtally.v2';
   var DEFAULTS = ['Player 1', 'Player 2'];
   var LOG_LIMIT = 8;
+  var APP_VERSION = 'v13';              // keep in step with VERSION in sw.js
 
   // ---- logic ----
   function computeStats(games) {
@@ -2234,6 +2239,29 @@ time { display: block; color: var(--ink-soft); font-size: 0.82rem; }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
   window.addEventListener('online', function () { pull(); });
   window.addEventListener('offline', function () { serverOk = false; renderNote(); });
+
+  // Version label in the header; tap it for a few screen measurements
+  (function () {
+    var el = $('ver'), open = false, cacheV = '';
+    function label() { el.textContent = APP_VERSION + (cacheV && cacheV !== APP_VERSION ? ' · cache ' + cacheV : '') + (open ? '\n' + diag() : ''); el.style.whiteSpace = 'pre-line'; }
+    function diag() {
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)';
+      document.body.appendChild(probe);
+      var cs = getComputedStyle(probe), sb = cs.paddingBottom, st = cs.paddingTop;
+      document.body.removeChild(probe);
+      var bar = document.querySelector('.tabbar').getBoundingClientRect();
+      var vv = window.visualViewport ? Math.round(window.visualViewport.height) : '-';
+      var sa = (window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) ? 'app' : 'browser';
+      return 'inner ' + innerHeight + ' · visual ' + vv + ' · screen ' + screen.height + '\nsafe ' + st + '/' + sb + ' · bar bottom ' + Math.round(bar.bottom) + ' · ' + sa;
+    }
+    el.addEventListener('click', function () { open = !open; el.classList.toggle('open', open); label(); });
+    label();
+    if (window.caches && caches.keys) caches.keys().then(function (ks) {
+      ks.forEach(function (k) { if (k.indexOf('deal-tally-') === 0) cacheV = k.slice(11); });
+      label();
+    }).catch(function () { /* ignore */ });
+  })();
 
   // Offline: cache the app the first time it loads
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
