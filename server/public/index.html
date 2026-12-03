@@ -54,13 +54,16 @@
 /* Standalone page: keep content clear of the notch and home bar. The header band below is pulled back up under the status bar. */
 html {
   -webkit-text-size-adjust: 100%;
-  background: var(--paper);
+  height: 100%;
+  /* The canvas colour is what iOS shows in any strip under the fixed tab bar, so it matches the bar. The page colour is on body. */
+  background: var(--face);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 body { margin: 0; }
 button { touch-action: manipulation; }
 
 body {
+  min-height: 100%;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
