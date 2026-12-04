@@ -54,16 +54,13 @@
 /* Standalone page: keep content clear of the notch and home bar. The header band below is pulled back up under the status bar. */
 html {
   -webkit-text-size-adjust: 100%;
-  height: 100%;
-  /* The canvas colour is what iOS shows in any strip under the fixed tab bar, so it matches the bar. The page colour is on body. */
-  background: var(--face);
+  background: var(--paper);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 body { margin: 0; }
 button { touch-action: manipulation; }
 
 body {
-  min-height: 100%;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -937,7 +934,7 @@ time { display: block; color: var(--ink-soft); font-size: 0.82rem; }
   var KEY = 'dealtally.v2';
   var DEFAULTS = ['Player 1', 'Player 2'];
   var LOG_LIMIT = 8;
-  var APP_VERSION = 'v14';              // keep in step with VERSION in sw.js
+  var APP_VERSION = 'v15';              // keep in step with VERSION in sw.js
 
   // ---- logic ----
   function computeStats(games) {
@@ -2239,6 +2236,16 @@ time { display: block; color: var(--ink-soft); font-size: 0.82rem; }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
   window.addEventListener('online', function () { pull(); });
   window.addEventListener('offline', function () { serverOk = false; renderNote(); });
+
+  // iOS home-screen apps only treat the whole screen as the viewport when the page is at least screen-tall.
+  // On a short page (The Lead) the fixed tab bar otherwise floats about a status bar's height above the bottom.
+  function fitScreen() {
+    var standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    var h = standalone ? Math.max(screen.width, screen.height) : 0;   // the app is portrait-only
+    document.documentElement.style.minHeight = h ? h + 'px' : '';
+  }
+  fitScreen();
+  window.addEventListener('orientationchange', fitScreen);
 
   // Version label in the header; tap it for a few screen measurements
   (function () {
